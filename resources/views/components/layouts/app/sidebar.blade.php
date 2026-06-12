@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+    
+<head>
+    @include('partials.head')
+</head>
+
+<body class="min-h-screen bg-slate-50">
+
+    <flux:sidebar sticky stashable class="border-r border-zinc-200 bg-white">
+        <flux:sidebar.toggle class="lg:hidden" icon="x-mark" />
+
+        <a href="{{ route('dashboard') }}" class="mr-5 flex items-center space-x-2" wire:navigate>
+            <x-app-logo class="size-8" href="#"></x-app-logo>
+        </a>
+
+        <flux:navlist variant="outline">
+            <flux:navlist.group heading="Platform" class="grid">
+                <flux:navlist.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>Dashboard</flux:navlist.item>
+            </flux:navlist.group>
+
+            {{-- ========================================== --}}
+            {{-- GRUPO DE MANTENIMIENTOS (SOLO ADMIN)       --}}
+            {{-- ========================================== --}}
+            @if(auth()->check() && auth()->user()->rol == 'administrador')
+            <flux:navlist.group heading="Mantenimientos" class="grid mt-4">
+                <flux:navlist.item icon="clipboard-document-list" href="{{ route('especialidades.index') }}" :current="request()->routeIs('especialidades.*')" wire:navigate>Especialidades</flux:navlist.item>
+                <flux:navlist.item icon="users" href="{{ route('medicos.index') }}" :current="request()->routeIs('medicos.*')" wire:navigate>Médicos</flux:navlist.item>
+                <flux:navlist.item icon="building-office" href="{{ route('sedes.index') }}" :current="request()->routeIs('sedes.*')" wire:navigate>Consultorios / Sedes</flux:navlist.item>
+            </flux:navlist.group>
+            @endif
+            {{-- ========================================== --}}
+        </flux:navlist>
+
+        <flux:spacer />
+
+        <flux:navlist variant="outline">
+            <flux:navlist.item icon="folder-git-2" href="https://github.com/laravel/livewire-starter-kit" target="_blank">Repository</flux:navlist.item>
+            <flux:navlist.item icon="book-open-text" href="https://laravel.com/docs/starter-kits" target="_blank">Documentation</flux:navlist.item>
+        </flux:navlist>
+
+        <flux:dropdown position="bottom" align="start">
+            <flux:profile :name="auth()->user()->name" :initials="auth()->user()->initials()" icon-trailing="chevrons-up-down" />
+
+            <flux:menu class="w-[220px]">
+                <flux:menu.radio.group>
+                    <div class="p-0 text-sm font-normal">
+                        <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
+                            <span class="relative flex h-8 w-8 shrink-0 overflow-hidden rounded-lg">
+                                <span class="flex h-full w-full items-center justify-center rounded-lg bg-blue-100 text-blue-700 font-bold">
+                                    {{ auth()->user()->initials() }}
+                                </span>
+                            </span>
+                            <div class="grid flex-1 text-left text-sm leading-tight">
+                                <span class="truncate font-bold">{{ auth()->user()->name }}</span>
+                                <span class="truncate text-xs">{{ auth()->user()->email }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </flux:menu.radio.group>
+
+                <flux:menu.separator />
+                <flux:menu.radio.group>
+                    <flux:menu.item href="/settings/profile" icon="cog" wire:navigate>Settings</flux:menu.item>
+                </flux:menu.radio.group>
+                <flux:menu.separator />
+
+                <form method="POST" action="{{ route('logout') }}" class="w-full">
+                    @csrf
+                    <flux:menu.item as="button" type="submit" icon="arrow-right-start-on-rectangle" class="w-full text-red-600">
+                        {{ __('Log Out') }}
+                    </flux:menu.item>
+                </form>
+            </flux:menu>
+        </flux:dropdown>
+    </flux:sidebar>
+
+    <flux:header class="lg:hidden bg-white border-b border-zinc-200">
+        <flux:sidebar.toggle class="lg:hidden" icon="bars-2" inset="left" />
+        <flux:spacer />
+        <flux:dropdown position="top" align="end">
+            <flux:profile :initials="auth()->user()->initials()" icon-trailing="chevron-down" />
+            <flux:menu>
+                <flux:menu.radio.group>
+                    <div class="p-0 text-sm font-normal">
+                        <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
+                            <span class="relative flex h-8 w-8 shrink-0 overflow-hidden rounded-lg">
+                                <span class="flex h-full w-full items-center justify-center rounded-lg bg-blue-100 text-blue-700 font-bold">
+                                    {{ auth()->user()->initials() }}
+                                </span>
+                            </span>
+                            <div class="grid flex-1 text-left text-sm leading-tight">
+                                <span class="truncate font-bold">{{ auth()->user()->name }}</span>
+                                <span class="truncate text-xs">{{ auth()->user()->email }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </flux:menu.radio.group>
+                <flux:menu.separator />
+                <flux:menu.radio.group>
+                    <flux:menu.item href="/settings/profile" icon="cog" wire:navigate>Settings</flux:menu.item>
+                </flux:menu.radio.group>
+                <flux:menu.separator />
+                <form method="POST" action="{{ route('logout') }}" class="w-full">
+                    @csrf
+                    <flux:menu.item as="button" type="submit" icon="arrow-right-start-on-rectangle" class="w-full text-red-600">
+                        {{ __('Log Out') }}
+                    </flux:menu.item>
+                </form>
+            </flux:menu>
+        </flux:dropdown>
+    </flux:header>
+
+    {{ $slot }}
+
+    @fluxScripts
+</body>
+
+</html>
